@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legge di Coulomb — Corso di Fisica</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Courier Prime', 'Courier New', monospace;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(101,67,33,0.15) 0%, transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(101,67,33,0.12) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(139,90,43,0.05) 0%, transparent 60%),
+                linear-gradient(135deg, #f4e4c1 0%, #e8d4b0 25%, #d9bc8c 50%, #e8d4b0 75%, #f4e4c1 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed; top:0; left:0; right:0; bottom:0;
+            background-image:
+                repeating-linear-gradient(0deg, transparent, transparent 1px, rgba(101,67,33,0.03) 1px, rgba(101,67,33,0.03) 2px),
+                repeating-linear-gradient(90deg, transparent, transparent 1px, rgba(101,67,33,0.02) 1px, rgba(101,67,33,0.02) 2px);
+            pointer-events: none; z-index: 0;
+        }
+        body::after {
+            content: '';
+            position: fixed; top:0; left:0; right:0; bottom:0;
+            background-image:
+                radial-gradient(ellipse at 10% 15%, rgba(139,90,43,0.08) 0%, transparent 30%),
+                radial-gradient(ellipse at 90% 85%, rgba(160,120,70,0.06) 0%, transparent 25%),
+                radial-gradient(ellipse at 30% 70%, rgba(139,90,43,0.05) 0%, transparent 20%),
+                radial-gradient(ellipse at 70% 30%, rgba(160,120,70,0.07) 0%, transparent 25%);
+            pointer-events: none; z-index: 0;
+        }
+
+        .gear {
+            position: fixed;
+            color: rgba(139,90,43,0.15);
+            font-size: 120px;
+            animation: rotate 20s linear infinite;
+            pointer-events: none; z-index: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        .gear1 { top:5%; left:3%; animation-duration:25s; }
+        .gear2 { top:60%; right:5%; font-size:150px; animation-duration:30s; animation-direction:reverse; }
+        .gear3 { bottom:10%; left:8%; font-size:90px; animation-duration:20s; animation-direction:reverse; }
+        .gear4 { top:30%; right:15%; font-size:70px; animation-duration:18s; }
+        @keyframes rotate { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: linear-gradient(135deg, rgba(232,212,176,0.95) 0%, rgba(217,188,140,0.95) 100%);
+            border: 6px solid #8b5a2b;
+            box-shadow:
+                0 0 0 2px #654321,
+                0 0 0 4px #8b5a2b,
+                0 20px 50px rgba(0,0,0,0.4),
+                inset 0 1px 0 rgba(255,255,255,0.2),
+                inset 0 0 100px rgba(139,90,43,0.08);
+            padding: 50px 40px;
+            position: relative; z-index: 1;
+        }
+
+        .rivet {
+            position: absolute;
+            width: 16px; height: 16px;
+            background: radial-gradient(circle, #8b6914 0%, #5d4610 100%);
+            border-radius: 50%;
+            border: 2px solid #654321;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.6), 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .rivet::before, .rivet::after {
+            content: ''; position: absolute; top:50%; left:50%;
+            width:6px; height:2px; background:#654321;
+        }
+        .rivet::before { transform:translate(-50%,-50%); }
+        .rivet::after  { transform:translate(-50%,-50%) rotate(90deg); }
+        .rivet-tl { top:25px; left:25px; }
+        .rivet-tr { top:25px; right:25px; }
+        .rivet-bl { bottom:25px; left:25px; }
+        .rivet-br { bottom:25px; right:25px; }
+
+        .metal-strip {
+            position: absolute;
+            background: linear-gradient(90deg, #8b6914 0%, #b8860b 50%, #8b6914 100%);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), inset 0 -1px 0 rgba(0,0,0,0.5);
+        }
+        .metal-strip-top    { top:0; left:0; right:0; height:6px; }
+        .metal-strip-bottom { bottom:0; left:0; right:0; height:6px; }
+
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 4px solid #8b5a2b;
+            box-shadow: 0 2px 0 rgba(139,90,43,0.3);
+        }
+        h1 {
+            font-family: 'IM Fell English', serif;
+            font-size: 2.5em;
+            color: #4a3020;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2), 0 0 20px rgba(139,90,43,0.2);
+            font-style: italic;
+            letter-spacing: 3px;
+        }
+        h1::before { content:'⚙ '; font-style:normal; color:#8b5a2b; }
+        h1::after  { content:' ⚙'; font-style:normal; color:#8b5a2b; }
+        .subtitle {
+            font-size: 1em; color: #6d4a2a; font-style: italic; margin-top: 6px;
+        }
+        h2 {
+            font-family: 'IM Fell English', serif;
+            color: #4a3020; font-size: 1.4em;
+            margin-bottom: 16px;
+            border-bottom: 2px solid #8b5a2b;
+            padding-bottom: 8px;
+        }
+
+        /* MODE SWITCHER */
+        .mode-switcher { display:flex; gap:14px; margin-bottom:25px; }
+        .mode-btn {
+            flex:1; padding:12px 20px;
+            background: linear-gradient(135deg, #e8d4b0 0%, #d9bc8c 100%);
+            border: 3px solid #8b5a2b; border-radius:6px;
+            color: #4a3020;
+            font-family: 'Special Elite', monospace;
+            font-size: 1em; cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: all 0.2s; text-transform: uppercase; letter-spacing:1px;
+        }
+        .mode-btn:hover {
+            background: linear-gradient(135deg, #f0e0c0 0%, #e8d4b0 100%);
+            transform: translateY(-2px);
+        }
+        .mode-btn.active {
+            background: linear-gradient(135deg, #8b6914 0%, #b8860b 50%, #8b6914 100%);
+            color: #fff; border-color: #654321;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+
+        /* CANVAS */
+        canvas {
+            display: block; width: 100%; height: 185px;
+            background: linear-gradient(180deg, rgba(255,250,240,0.9) 0%, rgba(250,240,220,0.9) 100%);
+            border: 2px solid #a0774a; border-radius:4px;
+            margin-bottom: 25px;
+        }
+
+        /* SECTIONS */
+        .section {
+            background: linear-gradient(135deg, rgba(255,248,230,0.6) 0%, rgba(245,235,210,0.6) 100%);
+            border: 4px solid #8b5a2b; border-radius:8px; padding:22px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.1), 0 4px 15px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        .control-section {
+            margin-bottom: 20px; padding:18px;
+            background: rgba(255,248,230,0.5);
+            border: 2px solid #a0774a; border-radius:6px;
+        }
+
+        /* SLIDER */
+        .slider-row { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+        .slider-label {
+            font-family: 'IM Fell English', serif; font-style:italic;
+            font-size: 1em; color:#4a3020; min-width:135px;
+        }
+        input[type="range"] {
+            flex:1; height:8px;
+            background: linear-gradient(90deg, #d9bc8c 0%, #b8860b 100%);
+            border-radius:5px; outline:none;
+            border:1px solid #8b5a2b;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+            -webkit-appearance:none; appearance:none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance:none;
+            width:22px; height:22px;
+            background: radial-gradient(circle, #8b6914 0%, #5d4610 100%);
+            border:2px solid #654321; border-radius:50%;
+            cursor:pointer; box-shadow:0 2px 5px rgba(0,0,0,0.4);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width:22px; height:22px;
+            background: radial-gradient(circle, #8b6914 0%, #5d4610 100%);
+            border:2px solid #654321; border-radius:50%;
+            cursor:pointer; box-shadow:0 2px 5px rgba(0,0,0,0.4);
+        }
+        .value-display {
+            text-align:center; color:#4a3020; font-weight:bold;
+            font-family:'Special Elite', monospace; font-size:0.95em;
+            min-width:92px;
+            background:rgba(139,90,43,0.1); border:1px solid #a0774a;
+            border-radius:4px; padding:3px 8px;
+        }
+
+        /* FORMULA */
+        .formula {
+            background: rgba(139,90,43,0.15);
+            border: 2px solid #8b5a2b; border-radius:6px;
+            padding:14px 20px; margin:16px 0;
+            text-align:center; font-family:'Courier Prime', monospace;
+            font-size:1.1em; color:#4a3020; font-weight:bold;
+        }
+
+        /* RESULT CARDS */
+        .results-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+        .result-card {
+            background: rgba(255,248,230,0.8);
+            border:2px solid #8b5a2b; border-radius:6px;
+            padding:14px; text-align:center;
+        }
+        .result-card-label {
+            font-family:'Courier Prime', monospace; font-size:0.78em;
+            color:#6d4a2a; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;
+        }
+        .result-card-value {
+            font-family:'Special Elite', monospace; font-size:1.7em; color:#4a3020;
+        }
+        .result-card-unit {
+            font-family:'Courier Prime', monospace; font-size:0.75em; color:#8b5a2b; margin-top:2px;
+        }
+
+        /* MESSAGES */
+        .message {
+            padding:12px 16px; border-radius:6px; margin-top:10px;
+            font-style:italic; color:#4a3020;
+            background:rgba(139,90,43,0.1); border:1px solid #a0774a;
+            font-size:0.95em; min-height:44px; line-height:1.5;
+        }
+        .message.success {
+            background:rgba(76,175,80,0.2); border:2px solid #4caf50;
+            color:#2e7d32; font-style:normal; font-weight:bold;
+        }
+        .message.error {
+            background:rgba(244,67,54,0.2); border:2px solid #f44336;
+            color:#c62828; font-style:normal; font-weight:bold;
+        }
+
+        /* BUTTONS */
+        button {
+            width:100%; padding:12px 20px;
+            background: linear-gradient(135deg, #8b6914 0%, #b8860b 50%, #8b6914 100%);
+            border:3px solid #654321; border-radius:6px;
+            color:#fff; font-family:'Special Elite', monospace;
+            font-size:0.95em; cursor:pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.3);
+            transition:all 0.2s; text-transform:uppercase; letter-spacing:1px;
+        }
+        button:hover {
+            background: linear-gradient(135deg, #a07915 0%, #d4a520 50%, #a07915 100%);
+            transform:translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+        button:active {
+            transform:translateY(0);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+        .btn-inline { width:auto; padding:10px 24px; }
+
+        /* INPUT NUMBER */
+        input[type="number"] {
+            width:100%; padding:10px;
+            border:2px solid #8b5a2b; border-radius:4px;
+            font-family:'Courier Prime', monospace; font-size:1em;
+            background:rgba(255,255,255,0.8); color:#4a3020;
+        }
+        input[type="number"]:focus {
+            outline:none; border-color:#b8860b;
+            box-shadow:0 0 5px rgba(184,134,11,0.5);
+        }
+
+        /* MAESTRO */
+        .maestro-ui { display:none; }
+        .maestro-ui.visible { display:block; }
+        .apprendista-ui.hidden { display:none; }
+
+        .question-text {
+            font-family:'IM Fell English', serif; font-size:1.05em;
+            color:#4a3020; line-height:1.75; margin-bottom:12px;
+        }
+        .hint-box {
+            background:rgba(139,90,43,0.1); border-left:3px solid #8b5a2b;
+            padding:8px 12px; font-family:'Courier Prime', monospace;
+            font-size:0.85em; color:#5d4610; margin:8px 0 14px;
+            border-radius:0 4px 4px 0;
+        }
+        .answer-row { display:flex; gap:10px; align-items:center; margin-bottom:10px; }
+        .answer-row input[type="number"] { flex:1; }
+        .unit-tag {
+            font-family:'Special Elite', monospace; font-size:1em;
+            color:#4a3020; min-width:28px; font-weight:bold;
+        }
+        .score-bar {
+            display:flex; gap:12px; justify-content:flex-end; margin-bottom:14px;
+        }
+        .score-tag {
+            font-family:'Courier Prime', monospace; font-size:0.85em; color:#4a3020;
+            background:rgba(255,248,230,0.8); border:1px solid #a0774a;
+            border-radius:4px; padding:4px 12px;
+        }
+        .score-tag span { font-weight:bold; }
+        .btn-nuova { margin-top:14px; }
+
+        @media (max-width:768px) {
+            body { padding:10px; }
+            .container { padding:30px 20px; margin:20px auto; }
+            h1 { font-size:1.7em; }
+            .gear { font-size:80px; }
+            .results-grid { grid-template-columns:1fr; }
+            .slider-label { min-width:100px; font-size:0.9em; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="gear gear1">⚙</div>
+<div class="gear gear2">⚙</div>
+<div class="gear gear3">⚙</div>
+<div class="gear gear4">⚙</div>
+
+<div class="container">
+    <div class="rivet rivet-tl"></div>
+    <div class="rivet rivet-tr"></div>
+    <div class="rivet rivet-bl"></div>
+    <div class="rivet rivet-br"></div>
+    <div class="metal-strip metal-strip-top"></div>
+    <div class="metal-strip metal-strip-bottom"></div>
+
+    <header>
+        <h1>Legge di Coulomb</h1>
+        <div class="subtitle">I.C. "C.Puddu", Corso di Fisica - prof. El Basri</div>
+    </header>
+
+    <div class="mode-switcher">
+        <button class="mode-btn active" id="btn-app" onclick="setMode('apprendista')">⚙ Apprendista</button>
+        <button class="mode-btn" id="btn-mae" onclick="setMode('maestro')">⚗ Maestro</button>
+    </div>
+
+    <canvas id="cv" height="185"></canvas>
+
+    <!-- APPRENDISTA -->
+    <div class="apprendista-ui" id="app-ui">
+        <div class="section">
+            <h2>Regola i parametri</h2>
+            <div class="control-section">
+                <div class="slider-row">
+                    <span class="slider-label">Q₁ — Carica 1</span>
+                    <input type="range" id="q1" min="1" max="10" step="0.5" value="3" oninput="updateSim()">
+                    <span class="value-display" id="q1v">+3,0 μC</span>
+                </div>
+                <div class="slider-row">
+                    <span class="slider-label">Q₂ — Carica 2</span>
+                    <input type="range" id="q2" min="1" max="10" step="0.5" value="3" oninput="updateSim()">
+                    <span class="value-display" id="q2v">+3,0 μC</span>
+                </div>
+                <div class="slider-row">
+                    <span class="slider-label"><em>r</em> — Distanza</span>
+                    <input type="range" id="rdist" min="0.5" max="10" step="0.5" value="3" oninput="updateSim()">
+                    <span class="value-display" id="rdv">3,0 m</span>
+                </div>
+            </div>
+            <div class="formula">
+                F<sub>e</sub> = k<sub>e</sub> · Q₁ · Q₂ / r² &nbsp;|&nbsp; k<sub>e</sub> = 8,98 × 10⁹ N·m²/C²
+            </div>
+            <div class="results-grid">
+                <div class="result-card">
+                    <div class="result-card-label">Forza elettrostatica</div>
+                    <div class="result-card-value" id="force-val">—</div>
+                    <div class="result-card-unit">Newton [N]</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-card-label">Se r raddoppia (÷ 4)</div>
+                    <div class="result-card-value" id="force-double">—</div>
+                    <div class="result-card-unit">Newton [N]</div>
+                </div>
+            </div>
+            <div class="message" id="feedback-text">
+                Muovi gli slider e osserva come cambia la forza. Cosa succede se raddoppi la distanza?
+            </div>
+        </div>
+    </div>
+
+    <!-- MAESTRO -->
+    <div class="maestro-ui" id="mae-ui">
+        <div class="section">
+            <div class="score-bar">
+                <div class="score-tag">Corrette: <span id="sc-ok">0</span></div>
+                <div class="score-tag">Errori: <span id="sc-err">0</span></div>
+            </div>
+            <h2>Risolvi il problema</h2>
+            <div class="control-section">
+                <div class="question-text" id="q-text">Caricamento domanda...</div>
+                <div class="hint-box" id="hint-box"></div>
+                <div class="answer-row">
+                    <input type="number" id="user-ans" placeholder="La tua risposta…" step="any">
+                    <span class="unit-tag" id="unit-lbl">N</span>
+                    <button class="btn-inline" onclick="checkAnswer()">Verifica</button>
+                </div>
+                <div class="message" id="ans-fb" style="display:none;"></div>
+            </div>
+            <button class="btn-nuova" onclick="newQuestion()">↻ Nuova domanda</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const ke = 8.98e9;
+let mode = 'apprendista', currentQ = null, scOk = 0, scErr = 0;
+const canvas = document.getElementById('cv');
+const ctx = canvas.getContext('2d');
+
+function coulomb(q1, q2, r) { return ke * (q1*1e-6) * (q2*1e-6) / (r*r); }
+
+function sup(n) {
+    const m={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+    return String(n).split('').map(c=>m[c]||c).join('');
+}
+function fmt(v) {
+    if (v>=1 && v<10000) return v.toFixed(2);
+    if (v>=0.01)         return v.toFixed(4);
+    if (v>=0.0001)       return v.toFixed(6);
+    const e=Math.floor(Math.log10(v));
+    return (v/Math.pow(10,e)).toFixed(2)+'×10'+sup(e);
+}
+function fmtIT(v,d){ return v.toFixed(d).replace('.',','); }
+
+function updateSim(){
+    const q1=parseFloat(document.getElementById('q1').value);
+    const q2=parseFloat(document.getElementById('q2').value);
+    const r =parseFloat(document.getElementById('rdist').value);
+    document.getElementById('q1v').textContent='+'+fmtIT(q1,1)+' μC';
+    document.getElementById('q2v').textContent='+'+fmtIT(q2,1)+' μC';
+    document.getElementById('rdv').textContent=fmtIT(r,1)+' m';
+    document.getElementById('force-val').textContent=fmt(coulomb(q1,q2,r));
+    document.getElementById('force-double').textContent=fmt(coulomb(q1,q2,r*2));
+    drawScene(q1,q2,r);
+    const fb=document.getElementById('feedback-text');
+    if(r<=1.5)        fb.textContent='Le cariche sono vicinissime: la forza è enorme! Ricorda: va come 1/r².';
+    else if(r>=8)     fb.textContent='A grande distanza la forza si indebolisce rapidamente. Raddoppiare r la divide per 4.';
+    else if(q1*q2>64) fb.textContent='Entrambe le cariche sono grandi: la forza è proporzionale al prodotto Q₁ × Q₂.';
+    else if(q1*q2<4)  fb.textContent='Cariche piccole → forza piccola. Prova ad aumentarle e osserva come cambia.';
+    else              fb.textContent='Muovi gli slider e osserva come cambia la forza. Cosa succede se raddoppi la distanza?';
+}
+
+function drawScene(q1,q2,r){
+    const W=canvas.offsetWidth||860;
+    canvas.width=W; canvas.height=185;
+
+    // sfondo
+    const bg=ctx.createLinearGradient(0,0,0,185);
+    bg.addColorStop(0,'rgba(255,250,240,0.95)');
+    bg.addColorStop(1,'rgba(250,240,220,0.95)');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,W,185);
+
+    // griglia tema
+    ctx.strokeStyle='rgba(139,90,43,0.15)'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+    for(let x=50;x<W;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,185);ctx.stroke();}
+    for(let y=40;y<185;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    ctx.setLineDash([]);
+
+    const norm=(r-0.5)/9.5;
+    const margin=W*0.12;
+    const cx1=margin;
+    const cx2=cx1+norm*(W-margin*2-52)+52;
+    const cy=92; const RAD=27;
+
+    // linea distanza
+    ctx.strokeStyle='#654321'; ctx.lineWidth=1.5; ctx.setLineDash([6,5]);
+    ctx.beginPath(); ctx.moveTo(cx1+RAD+4,cy); ctx.lineTo(cx2-RAD-4,cy); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // etichetta r
+    ctx.fillStyle='#4a3020';
+    ctx.font='italic 13px "IM Fell English", serif';
+    ctx.textAlign='center';
+    ctx.fillText('r = '+fmtIT(r,1)+' m',(cx1+cx2)/2,cy-20);
+
+    // frecce proporzionali
+    const F=coulomb(q1,q2,r);
+    const arrowLen=Math.max(14,Math.min(65,(F/coulomb(10,10,0.5))*95));
+
+    function arrow(x1,x2,y){
+        const d=x2>x1?1:-1;
+        ctx.strokeStyle='#8b5a2b'; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.moveTo(x1,y); ctx.lineTo(x2,y); ctx.stroke();
+        ctx.fillStyle='#8b5a2b';
+        ctx.beginPath(); ctx.moveTo(x2,y); ctx.lineTo(x2-d*11,y-5); ctx.lineTo(x2-d*11,y+5); ctx.fill();
+    }
+    arrow(cx1-RAD-6, cx1-RAD-6-arrowLen, cy-10);
+    arrow(cx2+RAD+6, cx2+RAD+6+arrowLen, cy-10);
+
+    ctx.fillStyle='#5d4610'; ctx.font='bold 11px "Courier Prime", monospace'; ctx.textAlign='center';
+    ctx.fillText('F', cx1-RAD-6-arrowLen/2, cy-22);
+    ctx.fillText('F', cx2+RAD+6+arrowLen/2, cy-22);
+
+    // sfere bronzo (stile tema)
+    function sphere(cx,cy){
+        const g=ctx.createRadialGradient(cx-8,cy-8,2,cx,cy,RAD);
+        g.addColorStop(0,'#d4a520'); g.addColorStop(0.5,'#b8860b'); g.addColorStop(1,'#8b6914');
+        ctx.beginPath(); ctx.arc(cx,cy,RAD,0,2*Math.PI);
+        ctx.fillStyle=g; ctx.fill();
+        ctx.strokeStyle='#654321'; ctx.lineWidth=2; ctx.stroke();
+        ctx.fillStyle='#fff8e0';
+        ctx.font='bold 22px "IM Fell English", serif'; ctx.textAlign='center';
+        ctx.fillText('+',cx,cy+8);
+    }
+    sphere(cx1,cy); sphere(cx2,cy);
+
+    // label cariche
+    ctx.fillStyle='#4a3020'; ctx.font='12px "Courier Prime", monospace'; ctx.textAlign='center';
+    ctx.fillText('Q₁ = '+fmtIT(q1,1)+' μC', cx1, cy+RAD+18);
+    ctx.fillText('Q₂ = '+fmtIT(q2,1)+' μC', cx2, cy+RAD+18);
+}
+
+/* MAESTRO */
+function newQuestion(){
+    const types=['calcola_F','calcola_r'];
+    const type=types[Math.floor(Math.random()*2)];
+    const q1=Math.floor(Math.random()*8)+1;
+    const q2=Math.floor(Math.random()*8)+1;
+    const rs=[0.5,1,1.5,2,2.5,3,4,5];
+    const r=rs[Math.floor(Math.random()*rs.length)];
+    const F=coulomb(q1,q2,r);
+    let qhtml,hint,answer,unit;
+    if(type==='calcola_F'){
+        qhtml=`Due corpi carichi positivamente sono posti a una distanza <strong>r = ${fmtIT(r,1)} m</strong>.<br>Le loro cariche sono Q₁ = ${q1} μC e Q₂ = ${q2} μC.<br><br>Calcola la forza elettrostatica tra le due cariche.`;
+        hint='Formula: Fₑ = kₑ · Q₁ · Q₂ / r²   |   kₑ = 8,98×10⁹ N·m²/C²   |   1 μC = 10⁻⁶ C';
+        answer=F; unit='N';
+    } else {
+        qhtml=`Due corpi carichi Q₁ = ${q1} μC e Q₂ = ${q2} μC si respingono con una forza <strong>F = ${fmt(F)} N</strong>.<br><br>A quale distanza si trovano le due cariche?`;
+        hint='Formula: r = √(kₑ · Q₁ · Q₂ / Fₑ)   |   kₑ = 8,98×10⁹ N·m²/C²   |   1 μC = 10⁻⁶ C';
+        answer=r; unit='m';
+    }
+    drawScene(q1,q2,r);
+    currentQ={type,answer,unit,q1,q2,r};
+    document.getElementById('q-text').innerHTML=qhtml;
+    document.getElementById('hint-box').textContent=hint;
+    document.getElementById('unit-lbl').textContent=unit;
+    document.getElementById('user-ans').value='';
+    const fb=document.getElementById('ans-fb');
+    fb.style.display='none'; fb.className='message';
+}
+
+function checkAnswer(){
+    if(!currentQ) return;
+    const v=parseFloat(document.getElementById('user-ans').value);
+    const fb=document.getElementById('ans-fb');
+    fb.style.display='block';
+    if(isNaN(v)){ fb.className='message error'; fb.textContent='Inserisci un numero valido!'; return; }
+    const tol=Math.abs(currentQ.answer)*0.05;
+    if(Math.abs(v-currentQ.answer)<=tol){
+        scOk++; document.getElementById('sc-ok').textContent=scOk;
+        fb.className='message success';
+        fb.textContent='✓ Corretto! La risposta è '+fmt(currentQ.answer)+' '+currentQ.unit+'.';
+    } else {
+        scErr++; document.getElementById('sc-err').textContent=scErr;
+        fb.className='message error';
+        fb.textContent='✗ Non esatto. La risposta corretta era '+fmt(currentQ.answer)+' '+currentQ.unit+'. Ricontrolla i passaggi!';
+    }
+}
+
+function setMode(m){
+    mode=m;
+    document.getElementById('btn-app').classList.toggle('active',m==='apprendista');
+    document.getElementById('btn-mae').classList.toggle('active',m==='maestro');
+    document.getElementById('app-ui').classList.toggle('hidden',m!=='apprendista');
+    document.getElementById('mae-ui').classList.toggle('visible',m==='maestro');
+    if(m==='maestro'&&!currentQ) newQuestion();
+    if(m==='apprendista') updateSim();
+}
+
+document.getElementById('user-ans').addEventListener('keydown',e=>{ if(e.key==='Enter') checkAnswer(); });
+window.addEventListener('resize',()=>{ if(mode==='apprendista') updateSim(); else if(currentQ) drawScene(currentQ.q1,currentQ.q2,currentQ.r); });
+
+updateSim();
+</script>
+</body>
+</html>
